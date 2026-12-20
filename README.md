@@ -45,6 +45,7 @@ Settings → Pages → *Deploy from a branch* → rama `main`, carpeta `/ (root)
 - **Sumas y restas paso a paso** — columnas con o sin llevadas, de 2 a 4 cifras; modo guiado o «yo solo».
 - **Tablas con cronómetro** — elige las tablas; 60 segundos o 10 preguntas, repaso de fallos y récord.
 - **Mi tabla** — ver una tabla o completarla: entera o con huecos, en orden o desordenada.
+- **Divisiones** — paso a paso («divido, multiplico, resto y bajo»), divisor de 1 o 2 cifras, exactas o con resto, guiado o «yo solo»; y divisiones rápidas de las tablas.
 - **Fracciones** — leer, pintar, comparar y fracción de un número.
 - **El reloj** — leer, escribir y poner la hora en un reloj de agujas (de en punto hasta cualquier minuto).
 - **Números hasta 1000** — bloques, centenas/decenas/unidades, comparar, ordenar, series y números con letras.

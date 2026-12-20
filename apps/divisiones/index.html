@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divisiones</title>
+<style>
+  :root{
+    --bg:#fff8ec; --ink:#2b2a33; --muted:#6b6878; --card:#ffffff; --line:#f0e2c8;
+    --accent:#ff6b4a; --accent-d:#e0502f; --ok:#1f9d63; --bad:#d6453d; --hl:#fff1cf;
+    --cw:32px; --rh:46px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+       min-height:100vh;display:flex;justify-content:center;padding:18px 12px 40px}
+  main{width:100%;max-width:500px;text-align:center}
+  h1{font-size:1.6rem;margin:4px 0 14px}
+  .settings{display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:12px}
+  .seg{display:inline-flex;flex-wrap:wrap;justify-content:center;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:3px}
+  .seg[hidden]{display:none}
+  .seg button{border:0;background:transparent;font:inherit;font-size:.9rem;padding:6px 13px;border-radius:999px;color:var(--muted);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+  .seg.big button{font-size:1rem;font-weight:700;padding:8px 16px}
+  .stats{display:flex;gap:8px;justify-content:center;margin:4px 0 12px}
+  .stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:5px 12px;min-width:96px}
+  .stat b{display:block;font-size:1.2rem}
+  .stat span{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .stage{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px 12px 16px}
+
+  /* División */
+  .wrap{display:flex;justify-content:center;align-items:flex-start;overflow-x:auto;padding:4px 0}
+  .left{display:grid;grid-auto-rows:var(--rh);font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .left > div{display:flex;align-items:center;justify-content:center;min-width:0}
+  .left .act{background:var(--hl);border-radius:8px}
+  .left .down{color:var(--accent)}
+  .left .used{color:var(--muted)}
+  .left .sign{color:var(--accent)}
+  .left .bar{align-self:start;height:0;border-top:3px solid var(--ink);margin-top:-1px;pointer-events:none}
+  .left .inp{padding:3px 1px}
+  .right{display:flex;flex-direction:column;align-items:flex-start;margin-left:8px;font-size:1.9rem;font-weight:800;font-variant-numeric:tabular-nums}
+  .dvsr{height:var(--rh);display:flex;align-items:center;padding:0 14px 0 10px;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+  .dvsr.act{background:var(--hl)}
+  .quot{height:var(--rh);display:flex;align-items:center;padding-left:13px;color:var(--ok)}
+  .quot span{display:inline-block;width:var(--cw);text-align:center}
+  .quot span.act{background:var(--hl);border-radius:8px}
+  .lbl{font-size:.68rem;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+  input.n{width:100%;font:inherit;font-size:1.6rem;font-weight:800;text-align:right;padding:3px 4px;
+          border:3px solid var(--accent);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+  input.n:focus{outline:none;box-shadow:0 0 0 4px #ff6b4a33}
+  .quot input.n{width:calc(var(--cw) + 8px);text-align:center;padding:3px 0}
+
+  .prompt{font-size:1.2rem;font-weight:700;margin:16px 6px 4px;min-height:1.6rem}
+  .tip{font-size:.95rem;color:var(--muted);margin:2px 6px 0;min-height:1.2rem}
+  .feedback{min-height:2.6rem;font-size:1.02rem;font-weight:700;margin:8px 6px 8px}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+
+  /* Rápidas */
+  .quick{display:flex;align-items:center;justify-content:center;gap:10px;font-size:2.6rem;font-weight:800;
+         font-variant-numeric:tabular-nums;padding:18px 0 6px}
+  .quick input.n{width:96px;text-align:center;font-size:2.2rem}
+  [hidden]{display:none !important}
+
+  button.main{font:inherit;font-weight:700;font-size:1.15rem;color:#fff;background:var(--accent);border:0;border-radius:14px;
+              padding:13px 22px;cursor:pointer;box-shadow:0 4px 0 var(--accent-d);width:100%}
+  button.main:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-d)}
+  .links{display:flex;gap:18px;justify-content:center;margin-top:10px}
+  button.ghost{font:inherit;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:.95rem}
+  .help{margin-top:14px;text-align:left;font-size:.92rem;color:var(--muted);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+  .help summary{cursor:pointer;font-weight:700;color:var(--ink)}
+  .help li{margin:4px 0}
+  .back{display:inline-block;margin-top:18px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+  <h1>➗ Divisiones</h1>
+
+  <div class="settings">
+    <div class="seg big" role="group" aria-label="Tipo" data-group="kind">
+      <button data-v="paso" aria-pressed="true">Paso a paso</button>
+      <button data-v="rapidas" aria-pressed="false">Rápidas</button>
+    </div>
+    <div class="seg" role="group" aria-label="Divisor" data-group="d">
+      <button data-v="1" aria-pressed="true">Divisor de 1 cifra</button>
+      <button data-v="2" aria-pressed="false">De 2 cifras</button>
+    </div>
+    <div class="seg" role="group" aria-label="Cifras del dividendo" data-group="n">
+      <button data-v="2" aria-pressed="false">2 cifras</button>
+      <button data-v="3" aria-pressed="true">3 cifras</button>
+      <button data-v="4" aria-pressed="false">4 cifras</button>
+    </div>
+    <div class="seg" role="group" aria-label="Resto" data-group="rest">
+      <button data-v="exacta" aria-pressed="true">Exactas</button>
+      <button data-v="resto" aria-pressed="false">Con resto</button>
+    </div>
+    <div class="seg" role="group" aria-label="Ayuda" data-group="mode">
+      <button data-v="guiado" aria-pressed="true">Guiado</button>
+      <button data-v="solo" aria-pressed="false">Yo solo</button>
+    </div>
+  </div>
+
+  <div class="stats" aria-live="polite">
+    <div class="stat"><b id="hechos">0</b><span>Hechas</span></div>
+    <div class="stat"><b id="perfectos">0</b><span>Sin fallos ⭐</span></div>
+  </div>
+
+  <section class="stage">
+    <div id="paso">
+      <div class="wrap">
+        <div class="left" id="left"></div>
+        <div class="right">
+          <div class="dvsr" id="dvsr"></div>
+          <div class="quot" id="quot"></div>
+        </div>
+      </div>
+    </div>
+    <div id="rapidas" hidden>
+      <div class="quick"><span id="qq"></span><span>=</span><input class="n" id="qa" type="text" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Tu respuesta"></div>
+    </div>
+    <div class="prompt" id="prompt"></div>
+    <div class="tip" id="tip"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <button class="main" id="primary">Comprobar</button>
+    <div class="links">
+      <button class="ghost" id="hint">Ver la respuesta</button>
+      <button class="ghost" id="skip">Otra división</button>
+    </div>
+  </section>
+
+  <details class="help">
+    <summary>¿Cómo se hace una división?</summary>
+    <ol>
+      <li><b>Divido:</b> ¿cuántas veces cabe el divisor? Esa cifra va al cociente.</li>
+      <li><b>Multiplico:</b> esa cifra por el divisor, y lo escribo debajo.</li>
+      <li><b>Resto:</b> lo de arriba menos lo de abajo. Tiene que salir menos que el divisor.</li>
+      <li><b>Bajo</b> la siguiente cifra y vuelvo a empezar.</li>
+    </ol>
+    <p>Si el divisor no cabe, se coge una cifra más. Si después de bajar no cabe, se pone un <b>0</b> en el cociente y se baja otra.</p>
+    <p><b>Prueba:</b> cociente × divisor + resto = dividendo.</p>
+  </details>
+
+  <a class="back" href="../../">← Todas las aplicaciones</a>
+</main>
+
+<script>
+(function(){
+  var cfg = {kind:'paso', d:1, n:3, rest:'exacta', mode:'guiado'};
+  var P = null, S = null, Q = null, hechos = 0, perfectos = 0;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var left=$('left'), dvsr=$('dvsr'), quot=$('quot'), promptEl=$('prompt'), tipEl=$('tip'), fb=$('feedback'),
+      primaryBtn=$('primary'), hintBtn=$('hint'), skipBtn=$('skip');
+
+  function rd(lo,hi){ return lo + Math.floor(Math.random()*(hi-lo+1)); }
+  function say(t, cls){ fb.textContent=t; fb.className='feedback'+(cls?' '+cls:''); }
+  function digitsOf(x){ return String(x).split('').map(Number); }
+  function bump(perfect){ hechos++; if (perfect) perfectos++; $('hechos').textContent=hechos; $('perfectos').textContent=perfectos; }
+
+  // ---------- Paso a paso ----------
+  function generate(){
+    var D = cfg.d===1 ? rd(2,9) : rd(11,49);
+    var lo = Math.pow(10,cfg.n-1), hi = Math.pow(10,cfg.n)-1;
+    if (lo < D) lo = D;
+    for (var t=0;t<2000;t++){
+      var N;
+      if (cfg.rest==='exacta'){ N = D*rd(Math.ceil(lo/D), Math.floor(hi/D)); }
+      else { N = rd(lo,hi); if (N % D === 0) continue; }
+      if (N >= lo && N <= hi && Math.floor(N/D) >= 1) return {N:N, D:D, dig:digitsOf(N), mode:cfg.mode};
+      if (cfg.d===2 && cfg.n===2) D = rd(11,49);
+    }
+    return {N:7452, D:23, dig:[7,4,5,2], mode:cfg.mode};
+  }
+
+  function newProblem(){
+    if (cfg.kind==='rapidas') return newQuick();
+    P = generate();
+    var e0 = 0, x = P.dig[0];
+    while (x < P.D){ e0++; x = x*10 + P.dig[e0]; }
+    var row0 = {cells:{}};
+    P.dig.forEach(function(v,i){ row0.cells[i] = {t:v}; });
+    S = {phase:'div', step:0, X:x, e0:e0, xRow:0, xStart:0, xEnd:e0, q:[], cur:0, r:0, rows:[row0], errors:0, done:false};
+    say('');
+    render();
+  }
+
+  function put(cls, row, c1, c2, content){
+    var d = document.createElement('div');
+    d.className = cls || '';
+    d.style.gridRow = (row+1);
+    d.style.gridColumn = (c1+2)+' / '+(c2+3);
+    if (content instanceof Node) d.appendChild(content);
+    else if (content != null) d.textContent = content;
+    left.appendChild(d);
+    return d;
+  }
+  function makeInput(id, maxLen){
+    var inp = document.createElement('input');
+    inp.className='n'; inp.id=id; inp.type='text'; inp.inputMode='numeric'; inp.autocomplete='off'; inp.maxLength=maxLen;
+    inp.setAttribute('aria-label','Tu respuesta');
+    inp.addEventListener('input', function(){ inp.value = inp.value.replace(/[^0-9]/g,''); });
+    inp.addEventListener('keydown', function(e){ if (e.key==='Enter') primary(); });
+    return inp;
+  }
+
+  function render(){
+    var n = P.dig.length, solo = P.mode==='solo', ph = S.done ? 'done' : S.phase;
+    left.style.gridTemplateColumns = 'repeat('+(n+1)+', var(--cw))';
+    left.innerHTML = '';
+    var showAct = (ph==='div' || ph==='sub') && !(solo && S.step===0 && ph==='div');
+
+    S.rows.forEach(function(row, ri){
+      if (row.sign != null) put('sign', ri, row.sign, row.sign, '−');
+      if (row.bar) put('bar', ri, row.bar[0], row.bar[1], null);
+      Object.keys(row.cells).forEach(function(k){
+        var c = +k, cell = row.cells[k], cls = cell.down ? 'down' : cell.used ? 'used' : '';
+        if (showAct && ri===S.xRow && c>=S.xStart && c<=S.xEnd) cls += ' act';
+        put(cls, ri, c, c, cell.t);
+      });
+    });
+
+    var inp = null, pr = S.rows.length;
+    if (ph==='mul'){
+      put('sign', pr, S.xStart-1, S.xStart-1, '−');
+      inp = makeInput('ans', S.xEnd-S.xStart+1);
+      put('inp', pr, S.xStart, S.xEnd, inp);
+    } else if (ph==='sub'){
+      put('bar', pr, S.xStart, S.xEnd, null);
+      inp = makeInput('ans', S.xEnd-S.xStart+1);
+      put('inp', pr, S.xStart, S.xEnd, inp);
+    }
+
+    dvsr.textContent = P.D;
+    dvsr.className = 'dvsr' + ((ph==='div' && !(solo && S.step===0)) || ph==='mul' ? ' act' : '');
+    quot.innerHTML = '';
+    S.q.forEach(function(v,i){
+      var s = document.createElement('span'); s.textContent = v;
+      if (ph==='mul' && i===S.q.length-1) s.className='act';
+      quot.appendChild(s);
+    });
+    if (ph==='div'){ inp = makeInput('ans', 1); quot.appendChild(inp); }
+
+    // Texto de la pregunta
+    var t = '', tip = '';
+    if (ph==='done'){
+      var qn = +S.q.join('');
+      t = P.N+' : '+P.D+' = '+qn+(S.r ? ', resto '+S.r : ' (exacta)')+' 🎉';
+      tip = 'Prueba: '+qn+' × '+P.D+(S.r ? ' + '+S.r : '')+' = '+P.N+' ✓';
+    } else if (ph==='div'){
+      if (solo){
+        t = S.step===0 ? '¿Primera cifra del cociente?' : 'Siguiente cifra del cociente.';
+        if (S.step===0) tip = 'Fíjate en cuántas cifras tienes que coger.';
+      } else {
+        t = '¿Cuántas veces cabe el '+P.D+' en el '+S.X+'?';
+        if (S.step===0 && S.e0>0) tip = 'Cogemos '+S.X+' porque el '+P.D+' no cabe en el '+Math.floor(S.X/10)+'.';
+        else if (P.D>=10 && S.X>=P.D) tip = 'Pista: tapa la última cifra. ¿Cuántas veces cabe el '+Math.floor(P.D/10)+' en el '+Math.floor(S.X/10)+'?';
+        else if (S.X < P.D) tip = '¡Ojo! Mira bien si cabe.';
+      }
+    } else if (ph==='mul'){
+      t = solo ? 'Multiplica y escríbelo debajo.' : 'Multiplica: '+S.cur+' × '+P.D+' = ?';
+    } else if (ph==='sub'){
+      t = solo ? 'Ahora resta.' : 'Resta: '+S.X+' − '+(S.cur*P.D)+' = ?';
+    } else if (ph==='bajar'){
+      t = solo ? '¿Qué toca ahora?' : 'Bajamos el '+P.dig[S.xEnd+1]+'.';
+    }
+    promptEl.textContent = t;
+    tipEl.textContent = tip;
+
+    primaryBtn.textContent = ph==='done' ? 'Otra división ➜' : ph==='bajar' ? (solo ? 'Bajar la siguiente cifra ⬇️' : 'Bajar el '+P.dig[S.xEnd+1]+' ⬇️') : 'Comprobar';
+    hintBtn.hidden = !inp;
+    skipBtn.hidden = ph==='done';
+
+    if (inp) inp.focus({preventScroll:true});
+    else primaryBtn.focus({preventScroll:true});
+  }
+
+  function primary(){
+    if (cfg.kind==='rapidas') return quickPrimary();
+    if (S.done) return newProblem();
+    if (S.phase==='bajar') return bajar();
+    check();
+  }
+
+  function afterRest(msg){
+    if (S.xEnd === P.dig.length-1){
+      S.done = true;
+      bump(S.errors===0);
+      say(S.errors===0 ? '¡División terminada sin ningún fallo! ⭐' : '¡División terminada! 🎉', 'ok');
+    } else {
+      S.phase = 'bajar';
+      say(msg, 'ok');
+    }
+  }
+
+  function check(){
+    var inp = $('ans'); if (!inp) return;
+    var v = parseInt(inp.value,10);
+    if (isNaN(v)){ inp.focus(); return; }
+    var solo = P.mode==='solo', D = P.D, X = S.X;
+
+    if (S.phase==='div'){
+      var q = Math.floor(X/D);
+      if (v !== q){
+        S.errors++;
+        if (S.step===0 && v===0) say('Al principio no se pone 0: si no cabe, coge una cifra más. 🤔','bad');
+        else if (v*D > X) say(solo ? 'Te has pasado. Prueba con uno menos. 💪' : 'Te has pasado: '+v+' × '+D+' = '+(v*D)+', que es más que '+X+'. 💪','bad');
+        else say(solo ? 'Cabe alguna vez más. 🤔' : 'Cabe alguna vez más: sobraría '+(X-v*D)+', y eso es '+((X-v*D)===D?'igual que ':'más que ')+D+'. 🤔','bad');
+        inp.select(); return;
+      }
+      S.q.push(q); S.cur = q;
+      if (q === 0){
+        S.r = X;
+        afterRest('¡Eso es! El '+D+' no cabe: ponemos un 0 en el cociente y bajamos la siguiente.');
+      } else {
+        S.phase = 'mul';
+        say(solo ? '¡Bien!' : '¡Bien! El '+D+' cabe '+q+(q===1?' vez':' veces')+' en el '+X+'.', 'ok');
+      }
+    } else if (S.phase==='mul'){
+      var p = S.cur*D;
+      if (v !== p){ S.errors++; say('Revisa la multiplicación. 💪','bad'); inp.select(); return; }
+      var row = {cells:{}, sign: S.xEnd - String(p).length};
+      digitsOf(p).forEach(function(dg,i,a){ row.cells[S.xEnd - a.length + 1 + i] = {t:dg}; });
+      S.rows.push(row);
+      S.phase = 'sub';
+      say('¡Muy bien!', 'ok');
+    } else if (S.phase==='sub'){
+      var r = X - S.cur*D;
+      if (v !== r){ S.errors++; say('Revisa la resta. 💪','bad'); inp.select(); return; }
+      var rrow = {cells:{}, bar:[S.xStart, S.xEnd]};
+      var rd_ = digitsOf(r);
+      rd_.forEach(function(dg,i){ rrow.cells[S.xEnd - rd_.length + 1 + i] = {t:dg}; });
+      S.rows.push(rrow);
+      S.xRow = S.rows.length-1; S.xStart = S.xEnd - rd_.length + 1; S.r = r;
+      afterRest('¡Muy bien! Nos queda '+r+', que es menos que '+D+'.');
+    }
+    render();
+  }
+
+  function bajar(){
+    var c = S.xEnd+1, d = P.dig[c];
+    S.rows[S.xRow].cells[c] = {t:d, down:true};
+    S.rows[0].cells[c].used = true;
+    S.X = S.r*10 + d; S.xEnd = c; S.step++;
+    S.phase = 'div';
+    say('');
+    render();
+  }
+
+  function hint(){
+    if (cfg.kind==='rapidas'){ $('qa').value = Q.q; Q.err = true; say('Esta es la respuesta. Pulsa «Comprobar».',''); $('qa').focus(); return; }
+    var inp = $('ans'); if (!inp) return;
+    S.errors++;
+    var q = Math.floor(S.X/P.D);
+    inp.value = S.phase==='div' ? q : S.phase==='mul' ? S.cur*P.D : S.X - S.cur*P.D;
+    say('Esta es la respuesta. Pulsa «Comprobar» para seguir.','');
+    inp.focus();
+  }
+
+  // ---------- Rápidas (tablas al revés) ----------
+  function newQuick(){
+    var b = rd(2,9), q = rd(1,10), last = Q;
+    if (last && last.b===b && last.q===q) q = q%10 + 1;
+    Q = {b:b, q:q, a:b*q, err:false, done:false};
+    $('qq').textContent = Q.a+' : '+Q.b;
+    $('qa').value=''; $('qa').disabled=false;
+    promptEl.textContent = '¿Cuánto es?';
+    tipEl.textContent = '';
+    say('');
+    primaryBtn.textContent = 'Comprobar';
+    hintBtn.hidden = false; skipBtn.hidden = false;
+    $('qa').focus({preventScroll:true});
+  }
+  function quickPrimary(){
+    if (Q.done) return newQuick();
+    var inp = $('qa'), v = parseInt(inp.value,10);
+    if (isNaN(v)){ inp.focus(); return; }
+    if (v !== Q.q){
+      Q.err = true;
+      say('Piensa: ¿qué número por '+Q.b+' da '+Q.a+'? 🤔','bad');
+      inp.select(); return;
+    }
+    Q.done = true; inp.disabled = true;
+    bump(!Q.err);
+    say('¡Bien! Porque '+Q.q+' × '+Q.b+' = '+Q.a+'.'+(Q.err?'':' ⭐'),'ok');
+    primaryBtn.textContent = 'Otra ➜';
+    hintBtn.hidden = true; skipBtn.hidden = true;
+    primaryBtn.focus({preventScroll:true});
+  }
+  $('qa').addEventListener('input', function(){ this.value = this.value.replace(/[^0-9]/g,''); });
+  $('qa').addEventListener('keydown', function(e){ if (e.key==='Enter') primary(); });
+
+  // ---------- Ajustes ----------
+  function applyKind(){
+    var rap = cfg.kind==='rapidas';
+    $('paso').hidden = rap; $('rapidas').hidden = !rap;
+    ['d','n','rest','mode'].forEach(function(k){ document.querySelector('.seg[data-group="'+k+'"]').hidden = rap; });
+  }
+
+  primaryBtn.addEventListener('click', primary);
+  hintBtn.addEventListener('click', hint);
+  skipBtn.addEventListener('click', newProblem);
+
+  Array.prototype.forEach.call(document.querySelectorAll('.seg'), function(group){
+    var key = group.getAttribute('data-group');
+    Array.prototype.forEach.call(group.querySelectorAll('button'), function(btn){
+      btn.addEventListener('click', function(){
+        var v = btn.getAttribute('data-v');
+        cfg[key] = (key==='n' || key==='d') ? parseInt(v,10) : v;
+        Array.prototype.forEach.call(group.querySelectorAll('button'), function(x){
+          x.setAttribute('aria-pressed', x===btn ? 'true':'false');
+        });
+        if (key==='kind') applyKind();
+        newProblem();
+      });
+    });
+  });
+
+  applyKind();
+  newProblem();
+})();
+</script>
+</body>
+</html>

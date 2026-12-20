@@ -47,6 +47,17 @@
     ]
   },
   {
+    "folder": "divisiones",
+    "title": "Divisiones",
+    "emoji": "➗",
+    "description": "Paso a paso (divido, multiplico, resto y bajo), con divisor de 1 o 2 cifras, o divisiones rápidas de las tablas.",
+    "topic": "Matemáticas",
+    "tags": [
+      "Dividir",
+      "Tablas"
+    ]
+  },
+  {
     "folder": "fracciones",
     "title": "Fracciones",
     "emoji": "🍕",
